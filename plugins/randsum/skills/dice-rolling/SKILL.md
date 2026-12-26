@@ -4,7 +4,7 @@ description: Rolls tabletop RPG dice for the user with the real RANDSUM engine (
 license: MIT
 metadata:
   author: RANDSUM
-  repository: https://github.com/RANDSUM/randsum
+  repository: https://github.com/RANDSUM/claude-plugin
 ---
 
 # Dice Rolling

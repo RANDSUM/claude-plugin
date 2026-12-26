@@ -4,7 +4,7 @@ description: Analyzes probability distributions for RANDSUM dice notation. Use w
 license: MIT
 metadata:
   author: RANDSUM
-  repository: https://github.com/RANDSUM/randsum
+  repository: https://github.com/RANDSUM/claude-plugin
 ---
 
 # Dice Probability Skill
