@@ -10,16 +10,16 @@
  * block a listing, but each one is a question a reviewer has to clear, so this
  * check fails on the ones the repo has already fixed once:
  *
- *   - size/format:      every file under 256 KiB, and text or a PNG/JPEG/GIF/WebP
+ *   - allowed files:    only Markdown, JSON and PNG/JPEG/GIF/WebP images, each
+ *                       under 256 KiB, the non-image files under 500 KiB
+ *                       together, none starting with `#!`, no CLAUDE.md or
+ *                       AGENTS.md, and no hooks. The directory accepts scripts,
+ *                       programs and mods only from Verified organizations and
+ *                       blocks a submission that has any
  *   - download-and-run: shell that fetches and executes, inline `-e`/`-c` code,
  *                       npx/bunx/uvx/pipx run, or curl/wget named beside
  *                       "shell" (the directory flagged that phrasing alone),
  *                       in any file
- *   - credential:       code reading crypto, env vars, the home directory or keychains,
- *                       or naming a `token` at all (the scan read roller's lexer
- *                       identifiers as a credential and held the plugin for review)
- *   - accessor:         code defining getters, Proxies, `then` methods or
- *                       Object.defineProperty, which run on a mere read or await
  *   - listing:          README of at least 40 words, a `license` and a `version`
  *
  * `claude plugin validate --strict plugins/randsum` (CI) covers the manifest
@@ -29,14 +29,16 @@
  */
 
 import { readdirSync, readFileSync, statSync } from 'node:fs'
-import { extname, join, relative } from 'node:path'
+import { basename, extname, join, relative } from 'node:path'
 
 const ROOT = join(import.meta.dir, '..')
 const PLUGIN = join(ROOT, 'plugins/randsum')
 const MAX_BYTES = 256 * 1024
+const MAX_TEXT_BYTES = 500 * 1024
 const IMAGE = new Set(['.png', '.jpg', '.jpeg', '.gif', '.webp'])
-const TEXT = new Set(['.md', '.json', '.ts', '.js', '.txt'])
-const CODE = new Set(['.ts', '.js'])
+const TEXT = new Set(['.md', '.json'])
+/** Files an install leaves out, which the directory rejects from unverified organizations. */
+const FORBIDDEN_NAMES = new Set(['claude.md', 'claude.local.md', 'agents.md', 'hooks.json'])
 
 interface Rule {
   readonly name: string
@@ -50,18 +52,6 @@ const RULES: readonly Rule[] = [
     pattern:
       /\b(curl|wget)\b[^\n|]*\|\s*(sudo\s+)?(sh|bash|zsh|node|python3?|bun)\b|\$\((curl|wget)\b|\b(node|bun|deno)\s+(-e|--eval)\b|\bpython3?\s+-c\b|\b(ba|z)?sh\s+-c\b|\b(npx|bunx|uvx|pipx\s+run)\s|\b(iex|Invoke-Expression)\b|\b(curl|wget)\b.*\bshell\b|\bshell\b.*\b(curl|wget)\b/i,
     appliesTo: () => true
-  },
-  {
-    name: 'credential',
-    pattern:
-      /\bcrypto\s*\.|require\(\s*['"](node:)?crypto['"]\s*\)|from\s+['"](node:)?crypto['"]|\bprocess\.env\b|\bhomedir\s*\(|\.ssh\b|\bkeychain\b|\.npmrc\b|token/i,
-    appliesTo: ext => CODE.has(ext)
-  },
-  {
-    name: 'accessor',
-    pattern:
-      /^\s*(static\s+)?get\s+[\w$#]+\s*\(|\bObject\.defineProperty\b|__defineGetter__|\bnew\s+Proxy\b|^\s*(async\s+)?then\s*\(|\bthen\s*:\s*(async\s+)?(function|\()/,
-    appliesTo: ext => CODE.has(ext)
   }
 ]
 
@@ -72,21 +62,31 @@ function walk(dir: string): readonly string[] {
   })
 }
 
-const findings = walk(PLUGIN).flatMap(path => {
+const files = walk(PLUGIN)
+const textBytes = files
+  .filter(path => !IMAGE.has(extname(path).toLowerCase()))
+  .reduce((sum, path) => sum + statSync(path).size, 0)
+
+const findings = files.flatMap(path => {
   const rel = relative(ROOT, path)
   const ext = extname(path).toLowerCase()
   const size = statSync(path).size
   const sizeFindings =
     size >= MAX_BYTES ? [`${rel}: ${size} bytes, over the directory's 256 KiB limit`] : []
   if (IMAGE.has(ext)) return sizeFindings
-  if (!TEXT.has(ext)) return [...sizeFindings, `${rel}: not readable text or a PNG/JPEG/GIF/WebP`]
-  const lines = readFileSync(path, 'utf8').split('\n')
+  if (!TEXT.has(ext)) return [...sizeFindings, `${rel}: not Markdown, JSON or a PNG/JPEG/GIF/WebP`]
+  const nameFindings = FORBIDDEN_NAMES.has(basename(path).toLowerCase())
+    ? [`${rel}: the directory rejects this file from unverified organizations`]
+    : []
+  const text = readFileSync(path, 'utf8')
+  const shebang = text.startsWith('#!') ? [`${rel}: starts with #!`] : []
+  const lines = text.split('\n')
   const ruleFindings = RULES.filter(rule => rule.appliesTo(ext)).flatMap(rule =>
     lines.flatMap((line, index) =>
       rule.pattern.test(line) ? [`${rel}:${index + 1}: ${rule.name}: ${line.trim()}`] : []
     )
   )
-  return [...sizeFindings, ...ruleFindings]
+  return [...sizeFindings, ...nameFindings, ...shebang, ...ruleFindings]
 })
 
 const readmeWords = readFileSync(join(PLUGIN, 'README.md'), 'utf8').split(/\s+/).filter(Boolean)
@@ -106,7 +106,12 @@ const listing = [
     .map(key => `plugins/randsum/.claude-plugin/plugin.json: no \`${key}\``)
 ]
 
-const all = [...findings, ...listing]
+const total =
+  textBytes > MAX_TEXT_BYTES
+    ? [`plugins/randsum: ${textBytes} bytes of non-image files, over the directory's 500 KiB`]
+    : []
+
+const all = [...findings, ...total, ...listing]
 if (all.length > 0) {
   console.error('Plugin scan guard: the directory would warn on these.')
   for (const finding of all) console.error(`  ${finding}`)

@@ -12,13 +12,9 @@ The RANDSUM plugin for Claude Code, moved here from RANDSUM/randsum with its his
 - The marketplace entry carries a `relevance` block, so Claude Code can suggest the plugin when a session reads a `*.randsum.json` spec or a `package.json` that depends on `@randsum/roller`, `@randsum/games` or `@randsum/mcp`.
 - The site lists every agent channel on randsum.dev/tools/agents, from RANDSUM/randsum's `apps/site/src/utils/agents.ts`. A new channel is one entry there plus its own doc page.
 
-## The `/roll` mod
+## The `/roll` command
 
-`plugins/randsum/hooks/` is a Claude Code mod: `hooks.json` names one hooks module, `register.ts`, which registers `/roll <notation>`. It rolls in Claude Code's hooks sandbox with no model turn, prints the result, pins it as the plugin's status line, and hands Claude a hidden note saying the user rolled it.
-
-- The sandbox imports only files inside the plugin, so `roller.generated.js` is `roll()` from `@randsum/roller`, bundled unminified by `bun run plugin:roller` so the directory's scan can read it. It is built from roller's source at the release tag named in `package.json` (`randsum.roller`), since npm's build is minified. `bun run check:plugin-roller` (in `bun run check` and CI) fails when the bundle is stale, and CI's weekly run fails when npm has a newer roller: run `bun run plugin:roller -- <version>`, bump the plugin's version and commit both. `roller.generated.d.ts` is hand-written.
-- `hooks.json` keeps an empty `hooks` object beside `modules` so Claude Code builds from before mods still read the file as valid.
-- Hooks modules are early access. `claude plugin validate plugins/randsum` reports what the module hooks and calls; `claude plugin test plugins/randsum` runs `roll.test.ts` (set `CLAUDE_CODE_ENABLE_FUNCTION_HOOKS=1` on builds where modules are off by default).
+`plugins/randsum/commands/roll.md` is a plain Markdown command: Claude rolls the typed notation with the hosted MCP server's `roll` tool. The plugin used to ship `/roll` as a mod (a hooks module with a bundled roller that rolled with no model turn). Anthropic's directory accepts mods, scripts and any file but Markdown, text, JSON, YAML and images only from Verified organizations, and refuses a mod that answers a hook instead of passing it on, so Jrvs dropped the mod on Dec 26 2026 for the official path: skills, commands, the MCP server, Markdown and JSON only. `bun run check:plugin-scan` holds the plugin folder to that list.
 
 ## Local work
 
@@ -30,13 +26,12 @@ Skills do not load just because you are working inside this repo. Load the worki
 
 ## Anthropic's directory
 
-The plugin and the hosted MCP server are submitted separately at claude.ai/directory/manage: the plugin as a **Plugin bundle** with plugin path `plugins/randsum`, the server as an **MCP connector**. After the first listing, merges to `main` reach the directory automatically through its tracked-branch scan. Every file in `plugins/randsum/` must stay under 256 KiB and be readable text or a PNG/JPEG/GIF/WebP image, or the version is held for a reviewer. CI keeps the directory's warnings out: `claude plugin validate --strict` on the plugin and marketplace, and `bun run check:plugin-scan` (also in `bun run check`), which fails on oversized or binary files, download-and-run shell or `node -e`, code that reads `crypto`, env vars or keychains, and getters, Proxies, `then` methods or `Object.defineProperty` in the mod's code. Roll with roller's default RNG, and keep skills to the MCP tools and the HTTP API.
+The plugin and the hosted MCP server are submitted separately at claude.ai/directory/manage: the plugin as a **Plugin bundle** with plugin path `plugins/randsum`, the server as an **MCP connector**. After the first listing, merges to `main` reach the directory automatically through its tracked-branch scan. RANDSUM is not a Verified organization, so `plugins/randsum/` holds only Markdown, JSON and PNG/JPEG/GIF/WebP images: no scripts, hooks or mods, no file starting with `#!`, no `CLAUDE.md` or `AGENTS.md`, each file under 256 KiB and the non-image files under 500 KiB together. CI keeps the directory's blocks and warnings out: `claude plugin validate --strict` on the plugin and marketplace, and `bun run check:plugin-scan` (also in `bun run check`), which fails on any file outside that list and on download-and-run shell wording (`curl` beside "shell", `node -e`, `npx`). Keep skills and commands to the MCP tools and the HTTP API.
 
 ## Commands
 
 ```bash
-bun run check                         # bundle fresh, scan patterns, version bumped
-bun run plugin:roller -- <version>    # re-bundle roll() from another roller release
+bun run check                         # scan patterns, version bumped
 claude plugin validate --strict plugins/randsum
 claude plugin validate --strict .claude-plugin/marketplace.json
 ```

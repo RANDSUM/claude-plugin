@@ -13,5 +13,6 @@ What it does, what it connects to and its privacy terms are in
 [`plugins/randsum/README.md`](./plugins/randsum/README.md). Maintainer notes
 are in [`AGENTS.md`](./AGENTS.md).
 
-The dice engine is [`@randsum/roller`](https://github.com/RANDSUM/randsum);
-the `/roll` command bundles it.
+The dice engine is [`@randsum/roller`](https://github.com/RANDSUM/randsum),
+which the hosted RANDSUM server at `api.randsum.dev` runs; the plugin itself
+holds no code.

@@ -11,7 +11,7 @@ Real dice for Claude. The RANDSUM plugin teaches Claude tabletop RPG dice: it ro
 | [`game-spec-creator`](./skills/game-spec-creator/SKILL.md) | Turns a game's dice rules into a `.randsum.json` spec |
 | [`randsum-library`](./skills/randsum-library/SKILL.md) | Helps you write code with `@randsum/roller` and `@randsum/games`, or call the RANDSUM HTTP API from any language |
 
-It also connects the RANDSUM MCP server (`roll`, `validate` and `roll_game` tools), and in Claude Code adds a `/roll` command so you can roll your own dice, such as `/roll 4d6L` or `/roll 1d20+5`.
+It also connects the RANDSUM MCP server (`roll`, `validate` and `roll_game` tools), and adds a `/roll` command so you can roll your own dice, such as `/roll 4d6L` or `/roll 1d20+5`.
 
 ## Install
 
@@ -35,13 +35,9 @@ What are the odds of rolling 15 or more on 3d6?
 
 - **One MCP server**, the hosted RANDSUM server at `https://api.randsum.dev/mcp`, declared in [`.mcp.json`](./.mcp.json). It needs no account or key. Its tools are read-only: they compute a roll from the notation and parameters Claude sends and return it.
 - **The HTTP API fallback.** If that server is not connected, the `dice-rolling` skill may call the same service's HTTP API at `https://api.randsum.dev/v1` with the same notation and parameters.
-- **`/roll`** (Claude Code only) is a mod: [`hooks/hooks.json`](./hooks/hooks.json) names one hooks module, [`register.ts`](./hooks/register.ts), and it hooks exactly two events.
-    - `session.start`: registers the `/roll` slash command (`$.command.register`). Nothing else runs at session start.
-    - `command.run` for `/roll` only: rolls the notation you typed with [`roller.generated.js`](./hooks/roller.generated.js), the open-source `@randsum/roller` engine bundled into the plugin. It prints the result, sets the plugin's status line to the last roll (`$.ui.status`), and adds one note to Claude's context saying you rolled it and what came up.
+- **`/roll`** is a plain Markdown command, [`commands/roll.md`](./commands/roll.md): it asks Claude to roll the notation you typed with the MCP server's `roll` tool and report the result. It runs no code of its own.
 
-    The hook makes no network call, reads and writes no files, runs no shell commands, reads no credentials or environment variables, and touches no other tool calls.
-
-The plugin sends nothing anywhere else, reads no files or credentials, and changes no settings.
+The plugin contains only Markdown, JSON and an icon: no scripts, hooks or programs. The plugin sends nothing anywhere else, reads no files or credentials, and changes no settings.
 
 ## Privacy
 
