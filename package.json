@@ -1,0 +1,16 @@
+{
+  "name": "randsum-claude-plugin",
+  "private": true,
+  "type": "module",
+  "randsum": {
+    "roller": "11.0.0"
+  },
+  "scripts": {
+    "plugin:roller": "bun scripts/build-plugin-roller.ts",
+    "check:plugin-roller": "bun scripts/build-plugin-roller.ts --check",
+    "check:plugin-version": "bun scripts/check-plugin-version.ts",
+    "check:plugin-scan": "bun scripts/check-plugin-scan.ts",
+    "eval:plugin": "bun scripts/eval-plugin.ts",
+    "check": "bun run check:plugin-roller && bun run check:plugin-scan && bun run check:plugin-version"
+  }
+}

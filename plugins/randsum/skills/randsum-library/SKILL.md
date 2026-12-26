@@ -4,7 +4,7 @@ description: Writes code that rolls dice with the RANDSUM npm packages, @randsum
 license: MIT
 metadata:
   author: RANDSUM
-  repository: https://github.com/RANDSUM/randsum
+  repository: https://github.com/RANDSUM/claude-plugin
 ---
 
 # Rolling dice in code with RANDSUM

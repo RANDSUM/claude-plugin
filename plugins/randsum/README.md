@@ -18,7 +18,7 @@ It also connects the RANDSUM MCP server (`roll`, `validate` and `roll_game` tool
 In Claude Code, from this repository's marketplace:
 
 ```
-/plugin marketplace add RANDSUM/randsum
+/plugin marketplace add RANDSUM/claude-plugin
 /plugin install randsum@randsum
 ```
 
@@ -49,7 +49,7 @@ The plugin collects no personal data. The only data that leaves your machine is 
 
 ## Support
 
-Documentation: [randsum.dev/tools/claude-code-plugin](https://randsum.dev/tools/claude-code-plugin/). Bugs and questions: [github.com/RANDSUM/randsum/issues](https://github.com/RANDSUM/randsum/issues).
+Documentation: [randsum.dev/tools/claude-code-plugin](https://randsum.dev/tools/claude-code-plugin/). Bugs and questions: [github.com/RANDSUM/claude-plugin/issues](https://github.com/RANDSUM/claude-plugin/issues).
 
 ## License
 

@@ -18,7 +18,7 @@
         "url": "https://randsum.dev"
       },
       "homepage": "https://randsum.dev",
-      "repository": "https://github.com/RANDSUM/randsum",
+      "repository": "https://github.com/RANDSUM/claude-plugin",
       "license": "MIT",
       "keywords": [
         "dice",

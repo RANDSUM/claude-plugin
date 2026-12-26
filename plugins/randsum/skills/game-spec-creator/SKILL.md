@@ -4,7 +4,7 @@ description: Helps users create .randsum.json specs for custom TTRPG dice mechan
 license: MIT
 metadata:
   author: RANDSUM
-  repository: https://github.com/RANDSUM/randsum
+  repository: https://github.com/RANDSUM/claude-plugin
 ---
 
 # Game Spec Creator

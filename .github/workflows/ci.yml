@@ -1,0 +1,50 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  # Weekly, so a roller release the plugin has not re-bundled shows up here.
+  schedule:
+    - cron: '0 9 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # check:plugin-version diffs against the base branch's merge base.
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Install Claude Code
+        run: npm install -g @anthropic-ai/claude-code@2.1.358
+      # Strict, so a warning fails CI too: Anthropic's plugin directory runs the
+      # same checks (and more) on every version it ingests from main.
+      - name: Verify plugin
+        run: claude plugin validate --strict plugins/randsum
+      - name: Verify marketplace
+        run: claude plugin validate --strict .claude-plugin/marketplace.json
+      # Hooks modules are early access; this pinned build runs them only when asked.
+      - name: Test the plugin's /roll mod
+        run: claude plugin test plugins/randsum
+        env:
+          CLAUDE_CODE_ENABLE_FUNCTION_HOOKS: '1'
+      - uses: alxjrvs/ci/setup-bun@v1
+      - name: Plugin roller bundle is fresh
+        run: bun run check:plugin-roller
+      - name: Plugin bundles the newest roller
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        run: bun run check:plugin-roller -- --latest
+      - name: No plugin directory scan patterns
+        run: bun run check:plugin-scan
+      - name: Plugin changes bump its version
+        if: github.event_name == 'pull_request'
+        run: bun run check:plugin-version "origin/$BASE_REF"
+        env:
+          BASE_REF: ${{ github.base_ref }}
