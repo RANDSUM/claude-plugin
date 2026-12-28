@@ -20,6 +20,10 @@
  *                       npx/bunx/uvx/pipx run, or curl/wget named beside
  *                       "shell" (the directory flagged that phrasing alone),
  *                       in any file
+ *   - install:          a package install command (`npm install`, `bun add`, `pip
+ *                       install`, ...): the directory's policy check holds a
+ *                       plugin that has Claude install packages for a person's
+ *                       approval
  *   - listing:          README of at least 40 words, a `license` and a `version`
  *
  * `claude plugin validate --strict plugins/randsum` (CI) covers the manifest
@@ -51,6 +55,12 @@ const RULES: readonly Rule[] = [
     name: 'download-and-run',
     pattern:
       /\b(curl|wget)\b[^\n|]*\|\s*(sudo\s+)?(sh|bash|zsh|node|python3?|bun)\b|\$\((curl|wget)\b|\b(node|bun|deno)\s+(-e|--eval)\b|\bpython3?\s+-c\b|\b(ba|z)?sh\s+-c\b|\b(npx|bunx|uvx|pipx\s+run)\s|\b(iex|Invoke-Expression)\b|\b(curl|wget)\b.*\bshell\b|\bshell\b.*\b(curl|wget)\b/i,
+    appliesTo: () => true
+  },
+  {
+    name: 'install',
+    pattern:
+      /\b(npm|pnpm)\s+(install|i|add)\b|\b(bun|yarn)\s+add\b|\b(pip3?|uv\s+pip|gem|cargo)\s+install\b|\bgo\s+get\b|\bbrew\s+install\b/i,
     appliesTo: () => true
   }
 ]

@@ -34,7 +34,6 @@ What are the odds of rolling 15 or more on 3d6?
 ## What it runs and connects to
 
 - **One MCP server**, the hosted RANDSUM server at `https://api.randsum.dev/mcp`, declared in [`.mcp.json`](./.mcp.json). It needs no account or key. Its tools are read-only: they compute a roll from the notation and parameters Claude sends and return it.
-- **The HTTP API fallback.** If that server is not connected, the `dice-rolling` skill may call the same service's HTTP API at `https://api.randsum.dev/v1` with the same notation and parameters.
 - **`/roll`** is a plain Markdown command, [`commands/roll.md`](./commands/roll.md): it asks Claude to roll the notation you typed with the MCP server's `roll` tool and report the result. It runs no code of its own.
 
 The plugin contains only Markdown, JSON and an icon: no scripts, hooks or programs. The plugin sends nothing anywhere else, reads no files or credentials, and changes no settings.

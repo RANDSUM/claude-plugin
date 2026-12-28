@@ -1,6 +1,6 @@
 # RANDSUM Game Systems
 
-Each supported game has a shortcode. Pass it as `game` to the `roll_game` MCP tool, or put it in the HTTP path `/v1/games/<shortcode>/roll`. The inputs below are the tool's `params` and the HTTP query (or JSON body) fields. `GET https://api.randsum.dev/v1/games` lists them live.
+Each supported game has a shortcode. Pass it as `game` to the `roll_game` MCP tool. The inputs below are the tool's `params`.
 
 Every game roll returns `total`, `result` (the game's outcome), `rolls` (only the dice that count) and, for some games, `details`.
 
