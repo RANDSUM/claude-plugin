@@ -19,10 +19,7 @@ metadata:
 | To check notation as the user types, without the roll engine | `@randsum/roller/tokenize` or `@randsum/roller/validate` |
 | A ready-made dice roller UI in a web page or app (HTML, htmx, Astro, React, Vue, Svelte) | `@randsum/ui` |
 
-```bash
-npm install @randsum/roller        # or: bun add @randsum/roller
-npm install @randsum/games         # brings @randsum/roller with it
-```
+Add them to the project as its package manager does: [`@randsum/roller`](https://www.npmjs.com/package/@randsum/roller) and [`@randsum/games`](https://www.npmjs.com/package/@randsum/games) (which brings roller with it) on npm. Leave the install to the user, or ask before you change their dependencies.
 
 Both are ESM-only with TypeScript types built in. Roller has zero dependencies and games depends only on roller; both run in Node, Bun, browsers and edge workers. There is no CommonJS build: CJS projects need a bundler. Never generate random numbers by hand next to these packages; let `roll()` do it.
 
@@ -154,14 +151,11 @@ Each game subpath (`@randsum/games/fifth` and so on) pulls in only that game.
 
 ## From other languages: the REST API
 
-`https://api.randsum.dev/v1` is public, keyless, CORS-enabled and returns JSON. It uses the same engine.
+`https://api.randsum.dev/v1` is public, keyless, CORS-enabled and returns JSON. It uses the same engine. This is for code you write for the user; to roll in the conversation, use the MCP tools.
 
-```bash
-curl 'https://api.randsum.dev/v1/roll?notation=4d6L'
-curl -X POST https://api.randsum.dev/v1/roll -H 'content-type: application/json' -d '{"notation":"2d20L+5","seed":7}'
-curl 'https://api.randsum.dev/v1/games/pbta/roll?stat=2&rollingWith=Advantage'
-curl 'https://api.randsum.dev/v1/random?min=1&max=100&count=5'
-```
+- `GET /v1/roll?notation=4d6L`, or `POST /v1/roll` with `{"notation":"2d20L+5","seed":7}`
+- `GET /v1/games/pbta/roll?stat=2&rollingWith=Advantage`
+- `GET /v1/random?min=1&max=100&count=5`
 
 ```python
 import requests

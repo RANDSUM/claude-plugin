@@ -1,6 +1,6 @@
 ---
 name: dice-rolling
-description: Rolls tabletop RPG dice for the user with the real RANDSUM engine (its MCP tools or the api.randsum.dev HTTP API) and explains the result. Use whenever the user asks to roll dice or wants a random game result, even casually ("roll for initiative", "give me a strength score", "do I hit?"), writes dice notation such as 4d6L or 2d20+5, or asks for a roll in D&D 5e, Blades in the Dark, Daggerheart, Fate, PbtA, Root RPG or Salvage Union. For writing code that rolls dice use randsum-library; for odds and expected values use dice-probability.
+description: Rolls tabletop RPG dice for the user with the real RANDSUM engine (the plugin's MCP tools) and explains the result. Use whenever the user asks to roll dice or wants a random game result, even casually ("roll for initiative", "give me a strength score", "do I hit?"), writes dice notation such as 4d6L or 2d20+5, or asks for a roll in D&D 5e, Blades in the Dark, Daggerheart, Fate, PbtA, Root RPG or Salvage Union. For writing code that rolls dice use randsum-library; for odds and expected values use dice-probability.
 license: MIT
 metadata:
   author: RANDSUM
@@ -11,20 +11,15 @@ metadata:
 
 Turn what the user asked for into a RANDSUM roll, get the result from the real engine, and report it. **Never invent a dice result.** Language models are not random; a made-up roll is a wrong answer even when it looks plausible.
 
-## 1. Pick the tool
+## 1. Use the tools
 
-Use the first one available:
+Roll with the RANDSUM MCP tools. This plugin connects them (claude.ai users add `https://api.randsum.dev/mcp` as a connector). In Claude Code they are listed as `mcp__plugin_randsum_randsum__roll` and so on.
 
-1. **RANDSUM MCP tools.** This plugin connects them (claude.ai users add `https://api.randsum.dev/mcp` as a connector). In Claude Code they are listed as `mcp__plugin_randsum_randsum__roll` and so on.
-   - `roll_game` when the user names a supported game. It returns the game's outcome, not just a number.
-   - `roll` for plain notation.
-   - `validate` to check or explain notation, or to repair notation `roll` rejected.
-2. **The HTTP API** at `https://api.randsum.dev/v1`, if you have a web fetch tool or an HTTP client. Public, keyless, JSON:
-   - `GET /v1/roll?notation=4d6L` (URL-encode: `+` is `%2B`, `{` is `%7B`, `}` is `%7D`)
-   - `GET /v1/games/<game>/roll?<inputs>`, e.g. `/v1/games/blades/roll?rating=3`
-   - `GET /v1/validate?notation=...`, `GET /v1/random?min=1&max=100&count=5`, `GET /v1/games`
-   - `POST` with a JSON body works for `roll`, `validate` and game rolls too, and avoids URL encoding.
-3. **Neither available:** tell the user you cannot roll real dice here and give the notation they can roll themselves. Only simulate if they ask you to, and label it simulated.
+- `roll_game` when the user names a supported game. It returns the game's outcome, not just a number.
+- `roll` for plain notation.
+- `validate` to check or explain notation, or to repair notation `roll` rejected.
+
+If the tools are not available or fail, tell the user you cannot roll real dice here and give the notation they can roll themselves. Only simulate if they ask you to, and label it simulated.
 
 ## 2. Translate the request
 

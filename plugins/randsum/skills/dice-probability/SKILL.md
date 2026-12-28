@@ -30,26 +30,18 @@ For rolls with manageable outcome spaces (up to ~6 dice, up to 20 sides, no comp
 
 ### Complex Modifiers (simulation)
 
-For rerolls, exploding dice, large pools, or combined modifiers, use Monte Carlo simulation. Run 100,000+ iterations for stable results, in a scratch folder after `npm install @randsum/roller` (or `bun add`). Don't simulate through the RANDSUM MCP tools or the HTTP API: they roll once per call and are rate-limited.
+For rerolls, exploding dice, large pools, or combined modifiers, work it out exactly where you can (dynamic programming over the dice), and otherwise estimate it with a Monte Carlo simulation of 100,000+ iterations. Write the simulation as a short self-contained script in plain JavaScript or Python, with nothing to install, and show it to the user. Don't simulate through the RANDSUM MCP tools: they roll once per call and are rate-limited. If the user's own project already depends on `@randsum/roller`, its `roll()` can run the simulation there.
 
-```typescript
-import { roll } from '@randsum/roller'
-
+```javascript
+// 4d6, drop the lowest: no packages needed
+const d = sides => 1 + Math.floor(Math.random() * sides)
 const N = 100_000
-const results = Array.from({ length: N }, () => roll('4d6L').total)
-const avg = results.reduce((a, b) => a + b) / N
-```
-
-For reproducible simulations, use a seeded random function:
-
-```typescript
-import { roll } from '@randsum/roller'
-import { createSeededRandom } from '@randsum/roller/random'
-
-const config = { randomFn: createSeededRandom(42) }
-const results = Array.from({ length: 100_000 }, () =>
-  roll('4d6L', config).total
-)
+const counts = {}
+for (let i = 0; i < N; i++) {
+  const dice = [d(6), d(6), d(6), d(6)].sort((a, b) => a - b).slice(1)
+  const total = dice.reduce((a, b) => a + b)
+  counts[total] = (counts[total] ?? 0) + 1
+}
 ```
 
 ### When to Use Which
