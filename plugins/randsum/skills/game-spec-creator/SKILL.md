@@ -183,12 +183,9 @@ Define pools, modifiers, resolution strategy, and outcome ranges. Use `when` for
 
 ## Validation and Testing
 
-The commands below run in a clone of the RANDSUM repo, where a new spec lands as `packages/games/<shortcode>.randsum.json` and becomes a `@randsum/games/<shortcode>` subpath. Outside the repo, validate the spec against the meta-schema URL with any JSON Schema validator.
+Validate a spec against the meta-schema, `https://randsum.dev/schemas/v1/randsum.json`, with any JSON Schema validator.
 
-- **Meta-schema**: `packages/games/randsum.json` (or `https://randsum.dev/schemas/v1/randsum.json`)
-- **Run codegen**: `bun run --filter @randsum/games gen`
-- **Run tests**: `bun run --filter @randsum/games test`
-- **Check bundle size**: `bun run --filter @randsum/games size`. Budgets come from `packages/games/.size-limit.ts` automatically (one per `src/*.generated.ts`), so a new game needs no entry
+To add a game to RANDSUM itself, a new spec lands in the RANDSUM repository as `packages/games/<shortcode>.randsum.json` and becomes a `@randsum/games/<shortcode>` subpath; the repository's [contributing guide](https://github.com/RANDSUM/randsum/blob/main/CONTRIBUTING.md) says how to generate the code and test it.
 
 ## Examples
 

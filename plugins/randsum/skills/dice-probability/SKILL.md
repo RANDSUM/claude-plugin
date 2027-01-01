@@ -30,10 +30,10 @@ For rolls with manageable outcome spaces (up to ~6 dice, up to 20 sides, no comp
 
 ### Complex Modifiers (simulation)
 
-For rerolls, exploding dice, large pools, or combined modifiers, work it out exactly where you can (dynamic programming over the dice), and otherwise estimate it with a Monte Carlo simulation of 100,000+ iterations. Write the simulation as a short self-contained script in plain JavaScript or Python, with nothing to install, and show it to the user. Don't simulate through the RANDSUM MCP tools: they roll once per call and are rate-limited. If the user's own project already depends on `@randsum/roller`, its `roll()` can run the simulation there.
+For rerolls, exploding dice, large pools, or combined modifiers, work it out exactly where you can (dynamic programming over the dice), and otherwise estimate it with a Monte Carlo simulation of 100,000+ iterations. Write the simulation as a short self-contained script in plain JavaScript or Python that uses only the language itself, and show it to the user. Don't simulate through the RANDSUM MCP tools: they roll once per call and are rate-limited. If the user's own project already depends on `@randsum/roller`, its `roll()` can run the simulation there.
 
 ```javascript
-// 4d6, drop the lowest: no packages needed
+// 4d6, drop the lowest, in plain JavaScript
 const d = sides => 1 + Math.floor(Math.random() * sides)
 const N = 100_000
 const counts = {}

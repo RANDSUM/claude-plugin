@@ -13,16 +13,9 @@ Real dice for Claude. The RANDSUM plugin teaches Claude tabletop RPG dice: it ro
 
 It also connects the RANDSUM MCP server (`roll`, `validate` and `roll_game` tools), and adds a `/roll` command so you can roll your own dice, such as `/roll 4d6L` or `/roll 1d20+5`.
 
-## Install
+## Try it
 
-In Claude Code, from this repository's marketplace:
-
-```
-/plugin marketplace add RANDSUM/claude-plugin
-/plugin install randsum@randsum
-```
-
-Then ask Claude things like:
+Ask Claude things like:
 
 ```
 Roll 4d6L for my strength score
@@ -33,10 +26,10 @@ What are the odds of rolling 15 or more on 3d6?
 
 ## What it runs and connects to
 
-- **One MCP server**, the hosted RANDSUM server at `https://api.randsum.dev/mcp`, declared in [`.mcp.json`](./.mcp.json). It needs no account or key. Its tools are read-only: they compute a roll from the notation and parameters Claude sends and return it.
+- **One MCP server**, the hosted RANDSUM server at `https://api.randsum.dev/mcp`; it needs no account or key. Its tools are read-only: they compute a roll from the notation and parameters Claude sends and return it.
 - **`/roll`** is a plain Markdown command, [`commands/roll.md`](./commands/roll.md): it asks Claude to roll the notation you typed with the MCP server's `roll` tool and report the result. It runs no code of its own.
 
-The plugin contains only Markdown, JSON and an icon: no scripts, hooks or programs. The plugin sends nothing anywhere else, reads no files or credentials, and changes no settings.
+The plugin contains only Markdown, JSON and an icon, and runs no programs of its own. It sends nothing anywhere else, reads none of your files, and changes nothing on your computer.
 
 ## Privacy
 

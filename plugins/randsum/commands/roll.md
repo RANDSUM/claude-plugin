@@ -3,7 +3,7 @@ description: Roll dice with RANDSUM, e.g. /roll 4d6L or /roll 1d20+5
 argument-hint: '[notation]'
 ---
 
-The user typed `/roll $ARGUMENTS` to roll dice themselves.
+The user ran `/roll` to roll dice themselves. The notation they typed follows as the command's arguments.
 
 Roll it with the RANDSUM MCP server's `roll` tool (`mcp__plugin_randsum_randsum__roll` in Claude Code), passing the notation exactly as typed. If nothing was typed, roll `1d20`. If the user wrote several rolls separated by commas, roll each one.
 
