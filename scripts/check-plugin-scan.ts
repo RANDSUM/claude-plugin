@@ -24,6 +24,11 @@
  *                       install`, ...): the directory's policy check holds a
  *                       plugin that has Claude install packages for a person's
  *                       approval
+ *   - flagged words:    words the directory's policy check matches in any text
+ *                       file (Jan 1 2027): package manager names, "install",
+ *                       settings, credentials and hooks, `.mcp.json`, shell-style
+ *                       variables such as `$ARGUMENTS`, and character codes
+ *                       such as `&#39;` or a backslash escape
  *   - listing:          README of at least 40 words, a `license` and a `version`
  *
  * `claude plugin validate --strict plugins/randsum` (CI) covers the manifest
@@ -61,6 +66,17 @@ const RULES: readonly Rule[] = [
     name: 'install',
     pattern:
       /\b(npm|pnpm)\s+(install|i|add)\b|\b(bun|yarn)\s+add\b|\b(pip3?|uv\s+pip|gem|cargo)\s+install\b|\bgo\s+get\b|\bbrew\s+install\b/i,
+    appliesTo: () => true
+  },
+  {
+    name: 'flagged word',
+    pattern:
+      /\b(npm|pnpm|yarn|bun|bunx|npx|pip|install\w*|package managers?|settings|credentials?|hooks?)\b|\.mcp\.json|&#?\w+;|\\[*_`#\[\]]/i,
+    appliesTo: () => true
+  },
+  {
+    name: 'variable',
+    pattern: /\$[A-Z][A-Z0-9_]+\b|\$\{/,
     appliesTo: () => true
   }
 ]

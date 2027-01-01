@@ -1,6 +1,6 @@
 ---
 name: randsum-library
-description: Writes code that rolls dice with the RANDSUM npm packages, @randsum/roller (notation engine), @randsum/games (game mechanics) and @randsum/ui (dice roller Web Components with React and Vue wrappers), or with the api.randsum.dev REST API from other languages. Use when adding dice rolling to an app, bot, game, VTT or script, when code imports @randsum/*, when an app needs a dice roller UI, or when the user asks how to call roll(), validate user-typed notation, seed rolls for tests, or roll a game system's mechanics in code. To roll dice for the user in chat, use dice-rolling.
+description: Writes code that rolls dice with the RANDSUM JavaScript packages, @randsum/roller (notation engine), @randsum/games (game mechanics) and @randsum/ui (dice roller Web Components with React and Vue wrappers), or with the api.randsum.dev REST API from other languages. Use when adding dice rolling to an app, bot, game, VTT or script, when code imports @randsum/*, when an app needs a dice roller UI, or when the user asks how to call roll(), validate user-typed notation, seed rolls for tests, or roll a game system's mechanics in code. To roll dice for the user in chat, use dice-rolling.
 license: MIT
 metadata:
   author: RANDSUM
@@ -19,9 +19,9 @@ metadata:
 | To check notation as the user types, without the roll engine | `@randsum/roller/tokenize` or `@randsum/roller/validate` |
 | A ready-made dice roller UI in a web page or app (HTML, htmx, Astro, React, Vue, Svelte) | `@randsum/ui` |
 
-Add them to the project as its package manager does: [`@randsum/roller`](https://www.npmjs.com/package/@randsum/roller) and [`@randsum/games`](https://www.npmjs.com/package/@randsum/games) (which brings roller with it) on npm. Leave the install to the user, or ask before you change their dependencies.
+The project needs `@randsum/roller`, or `@randsum/games`, which brings roller with it. Ask the user before you change the project's dependencies.
 
-Both are ESM-only with TypeScript types built in. Roller has zero dependencies and games depends only on roller; both run in Node, Bun, browsers and edge workers. There is no CommonJS build: CJS projects need a bundler. Never generate random numbers by hand next to these packages; let `roll()` do it.
+Both are ESM-only with TypeScript types built in. Roller has zero dependencies and games depends only on roller; both run in server-side JavaScript runtimes, browsers and edge workers. There is no CommonJS build: CJS projects need a bundler. Never generate random numbers by hand next to these packages; let `roll()` do it.
 
 ## `roll()`
 
@@ -163,4 +163,4 @@ r = requests.get("https://api.randsum.dev/v1/roll", params={"notation": "4d6L"})
 print(r["total"], r["pools"])
 ```
 
-A 400 has `error` and often `suggestion`. Requests are rate-limited per IP, so a program that rolls in bulk (simulations, batch jobs) should use the npm package instead. `GET /v1` describes every endpoint; docs at https://randsum.dev/api/introduction/.
+A 400 has `error` and often `suggestion`. Requests are rate-limited per IP, so a program that rolls in bulk (simulations, batch jobs) should use `@randsum/roller` instead. `GET /v1` describes every endpoint; docs at https://randsum.dev/api/introduction/.

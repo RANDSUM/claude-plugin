@@ -251,7 +251,7 @@ roll("3d6!p0") // Penetrate unlimited (capped at 1000)
 - **Compound (`!!`)**: `[6]` → `[16]` = 16 (die value modified)
 - **Penetrate (`!p`)**: `[6]` → `[12]` = 12 (6 + (6-1) + (3-1) if it keeps penetrating, die value modified with -1 on each subsequent roll)
 
-### Multiplier (\*)
+### Multiplier (`*`)
 
 Multiply the total where it is written:
 
@@ -267,7 +267,7 @@ roll("4d6*3") // Multiply dice sum by 3
 
 **Use cases:** Critical hits that double or triple base damage before modifiers. Or systems where dice are multiplied before bonuses are added.
 
-### Total Multiplier (\*\*)
+### Total Multiplier (`**`)
 
 Multiply the total where it is written, like `*`; written last, it multiplies the final total:
 
